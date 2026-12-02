@@ -1,4 +1,4 @@
-/* ============================================================
+/* ===============================================================
    nvx — Mini music player — trilha eletrônica NVX
    Minimal, fixed bottom-center. Prev/next, play/pause, seek, mute, volume.
    ============================================================ */
@@ -65,16 +65,23 @@
     });
     prev.addEventListener('click', function () { load(index - 1, true); });
     next.addEventListener('click', function () { load(index + 1, true); });
+    document.getElementById('miniPlayer').addEventListener('click', function (e) {
+      if (e.target.closest('.mp-btn, input[type="range"]')) return;
+      load(index + 1, true);
+    });
 
     audio.addEventListener('play', function () { setPlayIcon(true); });
     audio.addEventListener('pause', function () { setPlayIcon(false); });
     audio.addEventListener('ended', function () { load(index + 1, true); });
 
+    var seeking = false;
     audio.addEventListener('timeupdate', function () {
-      if (!seek.matches(':active') && audio.duration) {
-        seek.value = (audio.currentTime / audio.duration) * 100;
-      }
+      if (seeking || !audio.duration) return;
+      seek.value = (audio.currentTime / audio.duration) * 100;
     });
+    seek.addEventListener('mousedown', function () { seeking = true; });
+    seek.addEventListener('mouseup', function () { seeking = false; });
+    seek.addEventListener('mouseleave', function () { seeking = false; });
     seek.addEventListener('input', function () {
       if (audio.duration) {
         audio.currentTime = (seek.value / 100) * audio.duration;
